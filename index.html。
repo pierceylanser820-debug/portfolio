@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>作品集 | 室内设计师</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;500&display=swap');
+        body { font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        .filter-btn.active { background-color: #111827; color: white; border-color: #111827; }
+        .modal { display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.9); }
+        .modal.active { display: flex; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <nav class="fixed w-full z-50 bg-white/80 backdrop-blur-md py-4 shadow-sm">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <div class="text-xl font-bold tracking-widest uppercase italic serif">DESIGN STUDIO</div>
+            <div class="hidden md:flex space-x-8 text-sm uppercase tracking-widest">
+                <a href="#" class="hover:text-amber-600 transition">首页</a>
+                <a href="#portfolio" class="hover:text-amber-600 transition">作品案例</a>
+                <a href="#contact" class="hover:text-amber-600 transition">联系我</a>
+            </div>
+        </div>
+    </nav>
+    <section class="h-[60vh] flex items-center justify-center bg-slate-900 text-white relative overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&q=80&w=1600" class="absolute inset-0 w-full h-full object-cover opacity-50" alt="">
+        <div class="relative z-10 text-center px-6">
+            <h1 class="text-4xl md:text-6xl font-light serif mb-4">重塑空间的温度</h1>
+            <p class="text-gray-300 tracking-[0.2em] font-light">追求美学与功能的极致平衡</p>
+        </div>
+    </section>
+    <section id="portfolio" class="py-20 max-w-7xl mx-auto px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+            <div>
+                <h2 class="text-3xl font-light serif italic">Selected Projects</h2>
+                <p class="text-gray-400 text-xs uppercase tracking-widest mt-2">点击下方标签筛选风格</p>
+            </div>
+            <div id="filter-container" class="flex flex-wrap gap-2">
+                <button class="filter-btn active px-5 py-1.5 border border-gray-200 rounded-full text-xs tracking-widest transition" onclick="filterProjects('全部')">全部</button>
+                <button class="filter-btn px-5 py-1.5 border border-gray-200 rounded-full text-xs tracking-widest transition" onclick="filterProjects('住宅')">住宅空间</button>
+                <button class="filter-btn px-5 py-1.5 border border-gray-200 rounded-full text-xs tracking-widest transition" onclick="filterProjects('商业')">商业空间</button>
+            </div>
+        </div>
+        <div id="project-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </section>
+    <section id="contact" class="py-20 bg-white border-t border-gray-100 text-center">
+        <h2 class="text-2xl font-light serif mb-8">开始您的空间之旅</h2>
+        <div class="flex justify-center space-x-12 text-sm text-gray-500">
+            <div>
+                <p class="uppercase tracking-widest text-[10px] mb-2">Location</p>
+                <p>中国 · 南京</p>
+            </div>
+        </div>
+    </section>
+    <div id="project-modal" class="modal items-center justify-center p-4" onclick="closeModal()">
+        <div class="bg-white max-w-5xl w-full max-h-[90vh] overflow-y-auto rounded-lg relative" onclick="event.stopPropagation()">
+            <button class="absolute top-4 right-4 text-2xl" onclick="closeModal()">&times;</button>
+            <div id="modal-content" class="grid grid-cols-1 md:grid-cols-2"></div>
+        </div>
+    </div>
+    <script>
+        const projects = [
+            { title: "浮光之邸", category: "住宅", style: "现代极简", area: "180㎡", img: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&q=80&w=800", desc: "南京栖霞区私宅案例。通过自然采光与木质材料的结合，营造温暖宁静的居住感。" },
+            { title: "Urban Coffee", category: "商业", style: "复古工业", area: "120㎡", img: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&q=80&w=800", desc: "位于秦淮区的咖啡馆设计。裸露的红砖墙与深色不锈钢吧台形成视觉张力。" },
+            { title: "云端公寓", category: "住宅", style: "意式轻奢", area: "220㎡", img: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&q=80&w=800", desc: "河西新城大平层案例。石材与皮革的极致运用，定义现代奢华生活。" }
+        ];
+        function renderProjects(data) {
+            const grid = document.getElementById('project-grid');
+            grid.innerHTML = data.map((p, index) => `
+                <div class="group cursor-pointer overflow-hidden bg-gray-200 aspect-[4/5] relative" onclick="openModal(${index})">
+                    <img src="${p.img}" class="w-full h-full object-cover transition duration-500 group-hover:scale-110">
+                    <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white">
+                        <div class="text-center">
+                            <p class="text-[10px] tracking-widest uppercase mb-2">${p.category} | ${p.style}</p>
+                            <h3 class="text-xl serif">${p.title}</h3>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        function filterProjects(cat) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText.includes(cat));
+            });
+            const filtered = cat === '全部' ? projects : projects.filter(p => p.category === cat);
+            renderProjects(filtered);
+        }
+        function openModal(index) {
+            const p = projects[index];
+            const content = document.getElementById('modal-content');
+            content.innerHTML = `
+                <img src="${p.img}" class="w-full h-full object-cover">
+                <div class="p-8 md:p-12 space-y-6">
+                    <div>
+                        <p class="text-amber-600 text-xs tracking-widest uppercase mb-2">${p.category} · ${p.style}</p>
+                        <h2 class="text-3xl font-light serif">${p.title}</h2>
+                    </div>
+                    <div class="border-y border-gray-100 py-4 text-sm flex justify-between">
+                        <span class="text-gray-400 uppercase tracking-tighter">面积</span>
+                        <span>${p.area}</span>
+                    </div>
+                    <p class="text-gray-500 leading-relaxed font-light text-sm">${p.desc}</p>
+                    <button class="w-full py-4 bg-gray-900 text-white text-xs tracking-widest uppercase hover:bg-amber-600 transition">预约咨询</button>
+                </div>
+            `;
+            document.getElementById('project-modal').classList.add('active');
+        }
+        function closeModal() {
+            document.getElementById('project-modal').classList.remove('active');
+        }
+        renderProjects(projects);
+    </script>
+</body>
+</html>
